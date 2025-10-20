@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Notification Test</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .admin-user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .test-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .btn-primary { background: #3b82f6; color: white; }
+        .btn-secondary { background: #6b7280; color: white; }
+        .btn-success { background: #10b981; color: white; }
+        .debug-info {
+            background: #1f2937;
+            color: #f9fafb;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>Simple Notification Bell Test</h1>
+        
+        <div class="admin-user-info">
+            <!-- Notification bell will be inserted here -->
+        </div>
+        
+        <div class="test-buttons">
+            <button class="btn btn-primary" onclick="testApiCall()">Test API Call</button>
+            <button class="btn btn-secondary" onclick="testBellUpdate()">Test Bell Update</button>
+            <button class="btn btn-success" onclick="clearDebug()">Clear Debug</button>
+        </div>
+        
+        <div id="debugInfo" class="debug-info">Debug information will appear here...</div>
+    </div>
+
+    <!-- Include notification scripts -->
+    <script src="src/notification_config.js"></script>
+    <script src="src/notification_bell_lightweight.js"></script>
+
+    <script>
+        let debugInfo = '';
+        
+        function addDebug(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            debugInfo += `[${timestamp}] ${message}\n`;
+            document.getElementById('debugInfo').textContent = debugInfo;
+        }
+        
+        function clearDebug() {
+            debugInfo = '';
+            document.getElementById('debugInfo').textContent = debugInfo;
+        }
+        
+        async function testApiCall() {
+            addDebug('Testing API call...');
+            try {
+                const response = await fetch('../api/admin/notifications.php?action=get_counts');
+                const data = await response.json();
+                addDebug('API Response: ' + JSON.stringify(data, null, 2));
+                
+                if (data.success && data.data) {
+                    const totalNew = data.data.total_new || 0;
+                    addDebug('Extracted total_new: ' + totalNew);
+                    
+                    if (window.notificationBell) {
+                        window.notificationBell.updateNotificationCount(totalNew);
+                        addDebug('Updated notification bell with count: ' + totalNew);
+                    } else {
+                        addDebug('ERROR: Notification bell not found!');
+                    }
+                } else {
+                    addDebug('ERROR: API response indicates failure');
+                }
+            } catch (error) {
+                addDebug('ERROR: ' + error.message);
+            }
+        }
+        
+        function testBellUpdate() {
+            addDebug('Testing bell update with different counts...');
+            if (window.notificationBell) {
+                const testCounts = [0, 1, 5, 10, 0];
+                let index = 0;
+                
+                const interval = setInterval(() => {
+                    if (index < testCounts.length) {
+                        const count = testCounts[index];
+                        window.notificationBell.updateNotificationCount(count);
+                        addDebug(`Updated bell count to: ${count}`);
+                        index++;
+                    } else {
+                        clearInterval(interval);
+                        addDebug('Bell update test completed');
+                    }
+                }, 1000);
+            } else {
+                addDebug('ERROR: Notification bell not found!');
+            }
+        }
+        
+        // Override console methods to capture logs
+        const originalLog = console.log;
+        const originalWarn = console.warn;
+        const originalError = console.error;
+        
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            addDebug('LOG: ' + args.join(' '));
+        };
+        
+        console.warn = function(...args) {
+            originalWarn.apply(console, args);
+            addDebug('WARN: ' + args.join(' '));
+        };
+        
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            addDebug('ERROR: ' + args.join(' '));
+        };
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            addDebug('Page loaded');
+            addDebug('Notification bell available: ' + !!window.notificationBell);
+            addDebug('Debug mode: ' + (window.NotificationConfig?.debug || false));
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Counter Animation Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .demo-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 40px;
+        }
+        
+        .counter-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+        
+        .counter-item {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .counter-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #4E6BFF;
+            margin-bottom: 10px;
+            display: block;
+        }
+        
+        .counter-label {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        .demo-button {
+            display: block;
+            margin: 20px auto;
+            padding: 12px 24px;
+            background: #4E6BFF;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s ease;
+        }
+        
+        .demo-button:hover {
+            background: #3d5ce8;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <h1>Counter Animation Demo</h1>
+        
+        <div class="counter-section">
+            <div class="counter-item">
+                <span class="counter-number" data-target="1250" data-duration="2000">0</span>
+                <div class="counter-label">Survey Responses</div>
+            </div>
+            <div class="counter-item">
+                <span class="counter-number" data-target="890" data-duration="2000">0</span>
+                <div class="counter-label">Surveys Answered</div>
+            </div>
+            <div class="counter-item">
+                <span class="counter-number" data-target="2100" data-duration="2000">0</span>
+                <div class="counter-label">Customer Feedback</div>
+            </div>
+            <div class="counter-item">
+                <span class="counter-number" data-target="1560" data-duration="2000">0</span>
+                <div class="counter-label">Feedback Responded</div>
+            </div>
+        </div>
+        
+        <button class="demo-button" onclick="triggerAnimation()">Trigger Animation Again</button>
+    </div>
+
+    <script src="src/counter_animation.js"></script>
+    <script>
+        function triggerAnimation() {
+            // Reset all counters to 0
+            document.querySelectorAll('.counter-number').forEach(counter => {
+                counter.textContent = '0';
+                counter.classList.remove('animating');
+            });
+            
+            // Trigger animation after a short delay
+            setTimeout(() => {
+                counterAnimation.triggerAnimation();
+            }, 100);
+        }
+    </script>
+</body>
+</html>

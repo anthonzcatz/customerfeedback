@@ -1,0 +1,17 @@
+RewriteEngine On
+
+# Simple survey routing - survey_id only
+# /survey/123 -> surveys.php?survey_id=123
+RewriteRule ^survey/([0-9]+)/?$ surveys.php?survey_id=$1 [L,QSA]
+
+# Security: Prevent access to sensitive files
+<Files ~ "^\.">
+    Order allow,deny
+    Deny from all
+</Files>
+
+# Prevent access to config files
+<FilesMatch "\.(ini|log|conf)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
