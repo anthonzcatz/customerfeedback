@@ -144,6 +144,12 @@ include 'admin_header.php';
         padding: 20px;
     }
 
+    /* Place badge nicely when beside the name */
+    .response-info h3 .time-badge {
+        margin-left: 8px;
+        vertical-align: middle;
+    }
+
     .question-item {
         margin-bottom: 25px;
         padding: 15px;
@@ -226,6 +232,19 @@ include 'admin_header.php';
         color: white;
     }
 
+    /* Relative time badge */
+    .time-badge {
+        display: inline-block;
+        background: #EEF2FF; /* Indigo-50 */
+        color: #3730A3;      /* Indigo-800 */
+        border: 1px solid #E0E7FF;
+        border-radius: 9999px;
+        padding: 4px 8px;
+        font-size: 12px;
+        line-height: 1;
+        white-space: nowrap;
+    }
+
     /* Mobile Responsive Styles */
     @media (max-width: 768px) {
         .container {
@@ -303,11 +322,21 @@ include 'admin_header.php';
             padding: 10px;
             font-size: 13px;
         }
+
+        /* Make the time badge smaller on mobile */
+        .time-badge {
+            padding: 2px 6px;
+            font-size: 11px;
+        }
+
+        .response-info h3 .time-badge {
+            margin-left: 6px;
+        }
     }
 </style>
 
 <div class="container">
-    <h1>📋 Survey Responses xx</h1>
+    <h1>📋 Survey Responses</h1>
     
 
     <form class="filters" id="responses-filters">
@@ -393,12 +422,13 @@ include 'admin_header.php';
                 hour: '2-digit',
                 minute: '2-digit'
             });
+            const relative = formatRelativeTime(response.submitted_at);
             
             html += `
                 <div class="response-card">
                     <div class="response-header">
                         <div class="response-info">
-                            <h3>${escapeHtml(response.respondent_name || 'Anonymous')}</h3>
+                            <h3>${escapeHtml(response.respondent_name || 'Anonymous')} <span class="time-badge" title="Submitted ${date}">${relative}</span></h3>
                             <div class="response-meta">
                                 <span>📊 ${escapeHtml(response.survey_title)}</span>
                                 <span>📅 ${date}</span>
@@ -477,12 +507,13 @@ include 'admin_header.php';
             hour: '2-digit',
             minute: '2-digit'
         });
+        const relative = formatRelativeTime(response.submitted_at);
         
         let html = `
             <div class="response-card">
                 <div class="response-header">
                     <div class="response-info">
-                        <h3>${escapeHtml(response.respondent_name || 'Anonymous')}</h3>
+                        <h3>${escapeHtml(response.respondent_name || 'Anonymous')} <span class="time-badge" title="Submitted ${date}">${relative}</span></h3>
                         <div class="response-meta">
                             <span>📊 ${escapeHtml(response.survey_title)}</span>
                             <span>📅 ${date}</span>
@@ -583,6 +614,39 @@ include 'admin_header.php';
         const div = document.createElement('div');
         div.textContent = text;
         return div.innerHTML;
+    }
+
+    // Utility: format relative time like "2 minutes ago", "4 hours ago", "2 days ago", "1 month ago", "1 year ago"
+    function formatRelativeTime(dateInput) {
+        const now = new Date();
+        const then = new Date(dateInput);
+        const seconds = Math.max(0, Math.floor((now - then) / 1000));
+
+        const minute = 60;
+        const hour = 60 * minute;
+        const day = 24 * hour;
+        const month = 30 * day; // approximate
+        const year = 365 * day; // approximate
+
+        if (seconds < minute) return 'just now';
+        if (seconds < hour) {
+            const m = Math.floor(seconds / minute);
+            return `${m} ${m === 1 ? 'minute' : 'minutes'} ago`;
+        }
+        if (seconds < day) {
+            const h = Math.floor(seconds / hour);
+            return `${h} ${h === 1 ? 'hour' : 'hours'} ago`;
+        }
+        if (seconds < month) {
+            const d = Math.floor(seconds / day);
+            return `${d} ${d === 1 ? 'day' : 'days'} ago`;
+        }
+        if (seconds < year) {
+            const mo = Math.floor(seconds / month);
+            return `${mo} ${mo === 1 ? 'month' : 'months'} ago`;
+        }
+        const y = Math.floor(seconds / year);
+        return `${y} ${y === 1 ? 'year' : 'years'} ago`;
     }
 
     // Event listeners

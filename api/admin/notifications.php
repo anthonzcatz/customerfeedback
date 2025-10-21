@@ -32,6 +32,9 @@ try {
         case 'mark_read':
             markNotificationAsRead();
             break;
+        case 'mark_all_read':
+            markAllNotificationsAsRead();
+            break;
         case 'get_counts':
             getNotificationCounts();
             break;
@@ -302,6 +305,70 @@ function markNotificationAsRead() {
     } catch (Exception $e) {
         error_log("Mark notification error: " . $e->getMessage());
         send_response(false, 'Failed to mark notification as ' . $action, null, 500);
+    }
+}
+
+function markAllNotificationsAsRead() {
+    global $conn;
+    
+    $user_id = getCurrentUserId();
+    if (!$user_id) {
+        send_response(false, 'User not authenticated', null, 401);
+    }
+    
+    try {
+        // Mark all survey responses as read
+        $survey_sql = "INSERT INTO survey_notification_read_status (user_id, notification_type, notification_id, is_read, read_at)
+                       SELECT ?, 'survey_response', sr.response_id, 1, NOW()
+                       FROM survey_responses sr
+                       JOIN surveys s ON s.survey_id = sr.survey_id
+                       WHERE sr.submitted_at >= DATE_SUB(NOW(), INTERVAL 168 HOUR)
+                       AND NOT EXISTS (
+                           SELECT 1 FROM survey_notification_read_status nrs 
+                           WHERE nrs.user_id = ? 
+                           AND nrs.notification_type = 'survey_response' 
+                           AND nrs.notification_id = sr.response_id
+                           AND nrs.is_read = 1
+                       )
+                       ON DUPLICATE KEY UPDATE is_read = 1, read_at = NOW()";
+        
+        $stmt = $conn->prepare($survey_sql);
+        $stmt->bind_param('ii', $user_id, $user_id);
+        $stmt->execute();
+        
+        if ($stmt->error) {
+            send_response(false, 'Database error marking survey responses: ' . $stmt->error, null, 500);
+        }
+        $stmt->close();
+        
+        // Mark all customer feedback as read
+        $feedback_sql = "INSERT INTO survey_notification_read_status (user_id, notification_type, notification_id, is_read, read_at)
+                         SELECT ?, 'customer_feedback', cf.feedback_id, 1, NOW()
+                         FROM customer_feedback cf
+                         WHERE cf.created_at >= DATE_SUB(NOW(), INTERVAL 168 HOUR)
+                         AND NOT EXISTS (
+                             SELECT 1 FROM survey_notification_read_status nrs 
+                             WHERE nrs.user_id = ? 
+                             AND nrs.notification_type = 'customer_feedback' 
+                             AND nrs.notification_id = cf.feedback_id
+                             AND nrs.is_read = 1
+                         )
+                         ON DUPLICATE KEY UPDATE is_read = 1, read_at = NOW()";
+        
+        $stmt = $conn->prepare($feedback_sql);
+        $stmt->bind_param('ii', $user_id, $user_id);
+        $stmt->execute();
+        
+        if ($stmt->error) {
+            send_response(false, 'Database error marking customer feedback: ' . $stmt->error, null, 500);
+        }
+        $stmt->close();
+        
+        send_response(true, 'All notifications marked as read successfully');
+        
+    } catch (Exception $e) {
+        error_log("Mark all notifications error: " . $e->getMessage());
+        send_response(false, 'Failed to mark all notifications as read', null, 500);
     }
 }
 

@@ -58,8 +58,17 @@ require_once 'src/auth_helper.php';
 
           <div class="wb">
             <label class="rc kk wm vb" for="password">Password</label>
-            <input type="password" name="password" id="password" placeholder="Enter your password"
-              class="vd hh rg zk _g ch hm dm fm pl/50 xi mi sm xm pm dn/40" required />
+            <div style="position: relative;">
+              <input type="password" name="password" id="password" placeholder="Enter your password"
+                class="vd hh rg zk _g ch hm dm fm pl/50 xi mi sm xm pm dn/40" required style="padding-right: 2.5rem;" />
+              <button type="button" id="toggle-password" aria-label="Show password"
+                style="position: absolute; top: 50%; right: 0.75rem; transform: translateY(-50%); background: transparent; border: 0; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; color: inherit;">
+                <svg id="eye-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
           </div>
 
           <button type="submit" id="signin-btn" class="vd rj ek rc rg gh lk ml il _l gi hi">
@@ -139,6 +148,12 @@ require_once 'src/auth_helper.php';
     .swal-button-warning:focus {
       background-color: #4F46E5 !important;
     }
+
+    /* Eye icon focus outline removal for consistency */
+    #toggle-password:focus {
+      outline: none;
+      box-shadow: none;
+    }
   </style>
 
   <script defer src="bundle.js"></script>
@@ -153,6 +168,9 @@ require_once 'src/auth_helper.php';
       const signinBtn = document.getElementById('signin-btn');
       const signinText = document.getElementById('signin-text');
       const signinLoading = document.getElementById('signin-loading');
+      const passwordInput = document.getElementById('password');
+      const togglePasswordBtn = document.getElementById('toggle-password');
+      const eyeIcon = document.getElementById('eye-icon');
 
       // Show loading state
       function showLoading() {
@@ -166,6 +184,22 @@ require_once 'src/auth_helper.php';
         signinBtn.disabled = false;
         signinText.style.display = 'inline';
         signinLoading.style.display = 'none';
+      }
+
+      // Toggle password visibility
+      if (togglePasswordBtn && passwordInput && eyeIcon) {
+        togglePasswordBtn.addEventListener('click', function() {
+          const isHidden = passwordInput.getAttribute('type') === 'password';
+          passwordInput.setAttribute('type', isHidden ? 'text' : 'password');
+          // swap icon between eye and eye-off
+          if (isHidden) {
+            eyeIcon.innerHTML = '<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path><circle cx="12" cy="12" r="3"></circle>';
+            togglePasswordBtn.setAttribute('aria-label', 'Hide password');
+          } else {
+            eyeIcon.innerHTML = '<path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.77 21.77 0 0 1 5.06-5.94"/><path d="M1 1l22 22"/><path d="M9.88 9.88A3 3 0 0 0 12 15a3 3 0 0 0 3-3c0-.58-.17-1.12-.46-1.57"/>';
+            togglePasswordBtn.setAttribute('aria-label', 'Show password');
+          }
+        });
       }
 
       // Handle form submission

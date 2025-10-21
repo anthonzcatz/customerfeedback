@@ -28,7 +28,7 @@
                     <li><a href="index.php" class="xl" :class="{ 'mk': isIndex && (!currentHash || currentHash === '') }">Home</a></li>
                     <li><a href="#features" :href="isIndex ? '#features' : 'index.php#features'" class="xl" :class="{ 'mk': isIndex && currentHash === '#features' }">Features</a></li>
                     <li><a href="surveys.php" class="xl <?php echo ($CURRENT_PAGE === 'surveys.php') ? 'mk' : ''; ?>" :class="{ 'mk': page === 'surveys' }">Surveys</a></li>
-                    <li><a href="admin/surveys_report.php" class="xl <?php echo ($CURRENT_PAGE === 'surveys_report.php') ? 'mk' : ''; ?>" :class="{ 'mk': page === 'surveys_report' }">Reports</a></li>
+                    <!-- <li><a href="admin/surveys_report.php" class="xl <?php echo ($CURRENT_PAGE === 'surveys_report.php') ? 'mk' : ''; ?>" :class="{ 'mk': page === 'surveys_report' }">Reports</a></li> -->
                     <li class="c i" x-data="{ dropdown: false }" style="display: none;">
                         <a href="#!" class="xl tc wf yf bg <?php echo $IS_PAGES ? 'mk' : ''; ?>" @click.prevent="dropdown = !dropdown"
                             :class="{ 'mk': page === 'blog-grid' || page === 'blog-single' || page === 'signin' || page === 'signup' || page === '404' }">
